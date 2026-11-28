@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 
 const API_BASE_URL = "http://127.0.0.1:8000"
@@ -22,6 +22,7 @@ function Dashboard() {
   const [messages, setMessages] = useState<
     { id: number; role: string; content: string }[]
   >([])
+  const messagesEndRef = useRef<HTMLDivElement | null>(null)
   const [conversations, setConversations] = useState<
     { id: number; title: string; resume_id: number }[]
   >([])
@@ -77,6 +78,12 @@ function Dashboard() {
 
     fetchUser()
   }, [navigate])
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+    })
+  }, [messages, sendingMessage])
 
   async function fetchConversations() {
     try {
@@ -889,6 +896,7 @@ const handleResumeTailoring = async () => {
                       </p>
                     </div>
                   )}
+                  <div ref={messagesEndRef} />
                 </div>
               )}
             </div>
