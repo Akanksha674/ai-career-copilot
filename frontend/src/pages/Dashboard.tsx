@@ -143,6 +143,40 @@ function Dashboard() {
     }
   }
 
+  async function createConversation() {
+    try {
+      const token = localStorage.getItem("access_token")
+
+      const response = await fetch(
+        `${API_BASE_URL}/career-assistant/conversations`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            resume_id: resumeId,
+            title: "New Conversation",
+          }),
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error("Failed to create conversation")
+      }
+
+      const data = await response.json()
+
+      setConversations((prev) => [data, ...prev])
+      setActiveConversationId(data.id)
+      setMessages([])
+    } catch (error) {
+      console.error("Error creating conversation:", error)
+      setChatError("Failed to create a new conversation.")
+    }
+  }
+
   async function deleteConversation(conversationId: number) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this conversation?"
@@ -877,9 +911,19 @@ const handleResumeTailoring = async () => {
             </p>
 
             <div className="mt-4 space-y-2">
-              <h4 className="text-sm font-medium text-gray-700">
-                Previous Conversations
-              </h4>
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-medium text-gray-700">
+                  Previous Conversations
+                </h4>
+
+                <button
+                  onClick={createConversation}
+                  disabled={!resumeId}
+                  className="px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                  + New Chat
+                </button>
+              </div>
 
               {conversations.length === 0 ? (
                 <p className="text-sm text-gray-500">
