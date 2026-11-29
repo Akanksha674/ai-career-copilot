@@ -143,6 +143,47 @@ function Dashboard() {
     }
   }
 
+  async function deleteConversation(conversationId: number) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this conversation?"
+    )
+
+    if (!confirmed) {
+      return
+    }
+
+    try {
+      const token = localStorage.getItem("access_token")
+
+      const response = await fetch(
+        `${API_BASE_URL}/career-assistant/conversations/${conversationId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error("Failed to delete conversation")
+      }
+
+      setConversations((prev) =>
+        prev.filter((conversation) => conversation.id !== conversationId)
+      )
+
+      if (activeConversationId === conversationId) {
+        setActiveConversationId(null)
+        setMessages([])
+      }
+
+    } catch (error) {
+      console.error("Error deleting conversation:", error)
+      setChatError("Failed to delete conversation. Please try again.")
+    }
+  }
+
   async function sendMessage() {
     if (!question.trim() || !activeConversationId || sendingMessage) {
     return
@@ -846,13 +887,24 @@ const handleResumeTailoring = async () => {
                 </p>
               ) : (
                 conversations.map((conversation) => (
-                  <button
+                  <div
                     key={conversation.id}
-                    onClick={() => fetchMessages(conversation.id)}
-                    className="w-full text-left p-3 rounded-lg border hover:bg-gray-50"
+                    className="flex items-center gap-2"
                   >
-                    {conversation.title}
-                  </button>
+                    <button
+                      onClick={() => fetchMessages(conversation.id)}
+                      className="flex-1 text-left p-3 rounded-lg border hover:bg-gray-50"
+                    >
+                      {conversation.title}
+                    </button>
+
+                    <button
+                      onClick={() => deleteConversation(conversation.id)}
+                      className="px-3 py-2 text-sm text-red-600 border border-red-200 rounded-lg hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 ))
               )}
             </div>
