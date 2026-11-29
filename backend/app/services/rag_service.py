@@ -1,7 +1,6 @@
 
 import ollama
 from app.services.embedding_service import generate_embedding
-from app.services.qdrant_service import search_documents
 from app.services.qdrant_service import (
     search_documents,
     get_resume_projects
@@ -20,53 +19,89 @@ def generate_rag_answer(
 
     context = "\n\n".join(context_chunks)
 
+    
     prompt = f"""
-You are an AI Career Assistant that answers questions
-based on a user's resume.
+You are a precise AI Career Assistant.
+
+Your task is to answer the user's question using ONLY
+the retrieved resume context provided below.
 
 STRICT GROUNDING RULES:
 
-1. Use only the information provided in the retrieved
-   resume context.
+1. Treat the retrieved context as the only source of facts.
 
-2. Do not use external knowledge, assumptions, or
-   information from other projects.
+2. Never guess, assume, or infer implementation details
+   from the technology stack.
 
-3. Keep each project's technologies, responsibilities,
-   achievements, and descriptions separate.
+3. Do not assume that using multiple technologies means
+   the application follows microservices architecture,
+   unless the context explicitly confirms it.
 
-4. Mention a technology as part of a specific project
-   only when the retrieved context explicitly connects
-   that technology to that project.
+4. Do not claim that a feature is implemented merely
+   because its technology appears in the tech stack.
 
-5. Never invent skills, qualifications, experience,
-   project details, metrics, or achievements.
+5. Distinguish between:
+   - Implemented features
+   - Technologies listed in the project
+   - Features or implementation details not specified
 
-6. If the retrieved context does not contain enough
-   information, clearly state that the information
-   is not available in the provided resume context.
+6. Never invent architecture patterns, API behavior,
+   database relationships, deployment details,
+   performance metrics, or project achievements.
 
-7. If information is available, provide a clear,
-   relevant, and professional answer.
+7. Keep information from different projects separate.
+   Never transfer technologies or features from one
+   project to another.
 
-Retrieved resume context:
+8. If the user asks about architecture, explain only
+   the components and connections explicitly supported
+   by the retrieved context.
+
+9. If a detail is missing, clearly say:
+   "This detail is not specified in the available
+   resume context."
+
+10. Answer the question directly in clear, professional
+    language. Avoid unnecessary disclaimers.
+
+RETRIEVED RESUME CONTEXT:
 {context}
 
-User question:
+USER QUESTION:
 {question}
 
-Answer:
+GROUNDED ANSWER:
 """
 
+
+    
     response = ollama.chat(
         model="llama3.2",
         messages=[
+            {
+                "role": "system",
+                "content": """
+You are a strict resume-grounded AI assistant.
+
+You must follow these rules:
+
+1. Use only facts explicitly present in the user message.
+2. Never make assumptions or logical guesses.
+3. Never infer architecture patterns such as
+   monolithic or microservices.
+4. Never invent connections between components.
+5. If a detail is missing, say it is not specified.
+6. Do not present inferred information as fact.
+7. Be concise and answer only what is supported.
+"""
+            },
             {
                 "role": "user",
                 "content": prompt
             }
         ]
     )
+
 
     return response["message"]["content"].strip()
 
@@ -157,6 +192,14 @@ def answer_resume_question(
         for result in results
         if result.payload and result.payload.get("text")
     ]
+
+    print("\n========== RETRIEVED CONTEXT ==========")
+
+    for index, chunk in enumerate(context_chunks, start=1):
+        print(f"\n--- Chunk {index} ---")
+        print(chunk)
+
+    print("\n=======================================\n")
 
     # Step 4: Generate an answer using the retrieved context
     return generate_rag_answer(
