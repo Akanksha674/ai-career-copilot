@@ -20,7 +20,12 @@ function Dashboard() {
   const [activeConversationId, setActiveConversationId] =
     useState<number | null>(null)
   const [messages, setMessages] = useState<
-    { id: number; role: string; content: string }[]
+    {
+      id: number
+      role: string
+      content: string
+      created_at: string
+    }[]
   >([])
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   const [conversations, setConversations] = useState<
@@ -881,6 +886,12 @@ const handleResumeTailoring = async () => {
 
                       <p className="text-sm whitespace-pre-wrap">
                         {message.content}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-2">
+                        {new Date(message.created_at).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </p>
                     </div>
                                     ))}
