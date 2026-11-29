@@ -937,7 +937,11 @@ const handleResumeTailoring = async () => {
                   >
                     <button
                       onClick={() => fetchMessages(conversation.id)}
-                      className="flex-1 text-left p-3 rounded-lg border hover:bg-gray-50"
+                      className={`flex-1 text-left p-3 rounded-lg border transition-colors ${
+                        activeConversationId === conversation.id
+                          ? "bg-blue-50 border-blue-500 text-blue-700"
+                          : "bg-white border-gray-200 hover:bg-gray-50"
+                      }`}
                     >
                       {conversation.title}
                     </button>
