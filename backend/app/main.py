@@ -7,10 +7,12 @@ from app.models.user import User
 from app.models.resume import Resume
 from app.models.conversation import Conversation
 from app.models.message import Message
+from app.models.project_knowledge import ProjectKnowledge
 from app.routes.auth import router as auth_router
 from app.routes.resume import router as resume_router
 from app.routes.job import router as job_router
 from app.routes.career_assistant import router as career_assistant_router
+from app.routes.project_knowledge import router as project_knowledge_router
 
 
 Base.metadata.create_all(bind=engine)
@@ -34,6 +36,7 @@ app.include_router(auth_router)
 app.include_router(resume_router)
 app.include_router(job_router)
 app.include_router(career_assistant_router)
+app.include_router(project_knowledge_router)
 
 @app.get("/")
 def root():
